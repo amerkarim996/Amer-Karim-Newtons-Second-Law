@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-newtons-second-law",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Newton's second law by Amer Karim: the acceleration a net force gives a mass, the trolley pulled by a hanging weight with friction on the runway, the mass and friction recovered from a set of readings, and what the trolley does next",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

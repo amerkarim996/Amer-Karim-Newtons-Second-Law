@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Newton's Second Law Lab</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+textarea{min-height:100px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Newton's Second Law Lab</h1>
+  <p>العجلة من القوة والكتلة، وتجربة العربة والثقل المعلق مع الاحتكاك، والكتلة من قراءات التجربة</p>
+</header>
+<main>
+
+<section>
+  <h2>1) العربة والثقل المعلق</h2>
+  <div class="grid">
+    <div><label for="mt">كتلة العربة (kg)</label><input id="mt" value="1"></div>
+    <div><label for="mh">الكتلة المعلقة (kg)</label><input id="mh" value="0.1"></div>
+    <div><label for="fr">قوة الاحتكاك (N)</label><input id="fr" value="0"></div>
+    <div><label for="g">عجلة الجذب (m/s²)</label><input id="g" value="9.81"></div>
+  </div>
+  <button onclick="runTrolley()">احسب</button>
+  <div id="trolleyout"></div>
+  <p class="hint">القوة المحركة = وزن الثقل المعلق، والقوة المحصلة = المحركة − الاحتكاك، والعجلة = المحصلة ÷ (كتلة العربة + المعلقة).</p>
+</section>
+
+<section>
+  <h2>2) الكتلة من قراءات التجربة</h2>
+  <div>
+    <label for="readings">كل سطر: القوة (N) ثم العجلة (m/s²)</label>
+    <textarea id="readings">1,0.9
+2,1.9
+3,2.9</textarea>
+  </div>
+  <button onclick="runReadings()">احسب</button>
+  <div id="readout"></div>
+  <p class="hint">العلاقة F = m a + f، فميل الخط هو الكتلة والجزء المقطوع هو قوة الاحتكاك. ده اللي بيطلعه جراف a مع F في المعمل.</p>
+</section>
+
+<section>
+  <h2>3) بعد كده إيه؟</h2>
+  <div class="grid">
+    <div><label for="a3">العجلة (m/s²)</label><input id="a3" value="2"></div>
+    <div><label for="u3">السرعة الابتدائية (m/s)</label><input id="u3" value="0"></div>
+    <div><label for="t3">الزمن (s)</label><input id="t3" value="3"></div>
+  </div>
+  <button onclick="runNext()">احسب</button>
+  <div id="nextout"></div>
+  <p class="hint">بعد ما نطلع العجلة: المسافة = ut + ½at²، والسرعة = u + at.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Newton's Second Law Lab. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function f(x){
+  if(!isFinite(x)) return '—';
+  return String(Math.round(x*1e6)/1e6);
+}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runTrolley(){
+  try{
+    var t=NewtonSecond.trolley({trolleyMass:num('mt'),hangingMass:num('mh'),friction:num('fr'),g:num('g')});
+    document.getElementById('trolleyout').innerHTML='<table>'+
+      row('القوة المحركة (N)',f(t.drivingForce))+
+      row('القوة المحصلة (N)',f(t.netForce))+
+      row('الكتلة الكلية (kg)',f(t.totalMass))+
+      row('العجلة (m/s²)',f(t.acceleration))+
+      row('شد الخيط (N)',f(t.tension))+
+      '</table>'+
+      '<p class="big">العجلة <span class="ltr">'+f(t.acceleration)+' m/s²</span> وشد الخيط <span class="ltr">'+f(t.tension)+' N</span></p>';
+  }catch(e){fail('trolleyout',e);}
+}
+function runReadings(){
+  try{
+    var lines=document.getElementById('readings').value.split('\n');
+    var pts=[];
+    for(var i=0;i<lines.length;i++){
+      var line=lines[i].trim();
+      if(line==='') continue;
+      var parts=line.split(/[,;\s]+/);
+      if(parts.length<2) throw new Error('السطر "'+line+'" لازم يكون قوة ثم عجلة');
+      pts.push({force:Number(parts[0]),acceleration:Number(parts[1])});
+    }
+    var r=NewtonSecond.fromReadings(pts);
+    document.getElementById('readout').innerHTML='<table>'+
+      row('الكتلة من الميل (kg)',f(r.mass))+
+      row('قوة الاحتكاك من المقطع (N)',f(r.friction))+
+      row('عدد القراءات',String(r.points))+
+      '</table>';
+  }catch(e){fail('readout',e);}
+}
+function runNext(){
+  try{
+    var p=NewtonSecond.predict({acceleration:num('a3'),initialSpeed:num('u3'),time:num('t3')});
+    document.getElementById('nextout').innerHTML='<table>'+
+      row('المسافة (m)',f(p.distance))+
+      row('السرعة النهائية (m/s)',f(p.speed))+
+      '</table>';
+  }catch(e){fail('nextout',e);}
+}
+</script>
+</html>
